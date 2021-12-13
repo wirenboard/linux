@@ -234,6 +234,9 @@
 /* Sunplus UART */
 #define PORT_SUNPLUS	123
 
+/* Allwinner sun4i UART (124 and 125 are used by 8250 internal port types) */
+#define PORT_SUN4I	126
+
 /* Generic type identifier for ports which type is not important to userspace. */
 #define PORT_GENERIC	(-1)
 
