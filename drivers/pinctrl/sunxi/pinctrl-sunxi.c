@@ -1037,7 +1037,11 @@ static int sunxi_pinctrl_gpio_get_direction(struct gpio_chip *chip,
 		return GPIO_LINE_DIRECTION_OUT;
 	if (!strcmp(func->name, "gpio_in") || !strcmp(func->name, "irq"))
 		return GPIO_LINE_DIRECTION_IN;
-	return -EINVAL;
+
+	dev_dbg(chip->parent, "%s: get direction GPIO %d, unexpected mux %x. Maybe request the pin first?\n",
+		chip->label, pin, muxval);
+	/* Other code don't really expect errors routinely happening here, so return direction in instead */
+	return GPIO_LINE_DIRECTION_IN;
 }
 
 static int sunxi_pinctrl_gpio_direction_input(struct gpio_chip *chip,
