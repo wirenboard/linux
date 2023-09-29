@@ -2,3 +2,7 @@
 	path = drivers/net/wireless/realtek/rtl8723bu
 	url = https://github.com/wirenboard/rtl8723bu
 	branch = wb-mainline
+[submodule "drivers/net/wireless/realtek/rtl8733bu"]
+	path = drivers/net/wireless/realtek/rtl8733bu
+	url = https://github.com/wirenboard/rtl8733bu
+	branch = wb-mainline
