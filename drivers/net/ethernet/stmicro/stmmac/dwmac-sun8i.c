@@ -137,6 +137,16 @@ static const struct emac_variant emac_variant_a64 = {
 	.tx_delay_max = 7,
 };
 
+static const struct emac_variant emac_variant_t507_emac1 = {
+	.syscon_field = &sun8i_syscon_reg_field_emac1,
+	.soc_has_internal_phy = false,
+	.support_mii = true,
+	.support_rmii = true,
+	.support_rgmii = false,
+	.rx_delay_max = 31,
+	.tx_delay_max = 7,
+};
+
 static const struct emac_variant emac_variant_h6 = {
 	.syscon_field = &sun8i_syscon_reg_field,
 	/* The "Internal PHY" of H6 is not on the die. It's on the
@@ -1297,6 +1307,8 @@ static const struct of_device_id sun8i_dwmac_match[] = {
 		.data = &emac_variant_h6 },
 	{ .compatible = "allwinner,sun50i-h616-emac1",
 		.data = &emac_variant_h616_emac1 },
+	{ .compatible = "allwinner,sun50i-t507-emac1",
+		.data = &emac_variant_t507_emac1 },
 	{ }
 };
 MODULE_DEVICE_TABLE(of, sun8i_dwmac_match);
