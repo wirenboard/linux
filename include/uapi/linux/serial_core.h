@@ -234,6 +234,9 @@
 /* Sunplus UART */
 #define PORT_SUNPLUS	123
 
+/* WBEC UART */
+#define PORT_WBEC	124
+
 /* Allwinner sun4i UART (124 and 125 are used by 8250 internal port types) */
 #define PORT_SUN4I	126
 
