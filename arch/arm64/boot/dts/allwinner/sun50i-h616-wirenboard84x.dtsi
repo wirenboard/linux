@@ -590,14 +590,16 @@
 };
 
 // override GPU, VE and DDR critical temperatures
-&gpu_temp_critical {
-	temperature = <115000>;
-};
 &ve_temp_critical {
 	temperature = <115000>;
 };
 &ddr_temp_critical {
 	temperature = <115000>;
+};
+
+// the video engine is used on WB8.5.x only
+&{/soc/video-codec@1c0e000} {
+	status = "disabled";
 };
 
 &spi1 {
