@@ -1,0 +1,18 @@
+linux-wb (7.4.0-rc6-wb100) stable; urgency=medium
+
+  * Rebase Wiren Board kernel patches (6.18.64-wb110) onto Linux 7.4-rc6
+  * Drop patches that are in mainline now: cedrus H616 variant,
+    H616 SRAM C1 handling, sun8i EMAC reset timeout workaround (the MAC is
+    reset after PHY init now), panfrost runtime PM balance on remove
+  * drm/sun4i: drop the old DE2/DE3 YUV output, AFBC and DE33 formatter
+    patches, mainline reworked the sun4i layer code; keep H616 HDMI PHY,
+    TCON and DTS support and port the DE33 CSC for YUV planes
+  * wb8: video engine is described by mainline H616 dtsi, still disabled
+    on WB 8.4x
+  * serial: Allwinner sun4i UART port type is 126 now (125 is taken)
+  * configs: adapt to Linux 7.4, keep GPIO character device ABI v1 for
+    libgpiod 1.x
+  * wb8: preemption model is PREEMPT_LAZY now, PREEMPT_NONE is not
+    available on arm64 anymore
+
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Sun, 13 Dec 2026 22:30:00 +0400
