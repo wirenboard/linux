@@ -987,6 +987,13 @@ static const struct dw8250_platform_data dw8250_sun4i_data = {
 	.quirks = DW_UART_QUIRK_SUN4I,
 };
 
+/* CPR reads 0 on H616/T507: 256-byte FIFOs, FIFO status registers */
+static const struct dw8250_platform_data dw8250_sun50i_h616_data = {
+	.usr_reg = DW_UART_USR,
+	.cpr_value = 0x00100400,
+	.quirks = DW_UART_QUIRK_CPR_VALUE,
+};
+
 static const struct of_device_id dw8250_of_match[] = {
 	{ .compatible = "snps,dw-apb-uart", .data = &dw8250_dw_apb },
 	{ .compatible = "cavium,octeon-3860-uart", .data = &dw8250_octeon_3860_data },
@@ -995,6 +1002,7 @@ static const struct of_device_id dw8250_of_match[] = {
 	{ .compatible = "sophgo,sg2044-uart", .data = &dw8250_skip_set_rate_data },
 	{ .compatible = "starfive,jh7100-uart", .data = &dw8250_skip_set_rate_data },
 	{ .compatible = "allwinner,sun4i-a10-uart", .data = &dw8250_sun4i_data },
+	{ .compatible = "allwinner,sun50i-h616-uart", .data = &dw8250_sun50i_h616_data },
 	{ /* Sentinel */ }
 };
 MODULE_DEVICE_TABLE(of, dw8250_of_match);
