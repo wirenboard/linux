@@ -1,3 +1,25 @@
+linux-wb (6.18.64-wb103) stable; urgency=medium
+
+  * wb6: fix RS-485 polling and device scan (signature not read, invalid
+    crc, timeouts): don't use RX DMA on UARTs, the end of a reply was
+    delivered only with the next one
+  * wb6: fix RS-485 timeouts and invalid crc with slower devices (WB-MAP12H):
+    raise the UART receive interrupt on every byte, as on 5.10, the start of
+    a reply was seen 8 characters late
+  * wb7: enable CPU frequency scaling on WB 7.2 and 7.3, the OPP table was
+    included only for WB 7.4
+  * wb7, wb8: rtl8733bu: bring back the fixes lost in the 6.18 driver
+    update: don't scan on the buddy interface while the other one is
+    connected as a client
+  * wb8: fix RS-485 errors under eMMC load: the eMMC IRQ on CPU0 delayed
+    the DE release, the start of device replies was lost:
+    - sunxi-mmc: set the DMA mask from idma_des_shift, no more SWIOTLB
+      bouncing (up to 4.4 ms in the IRQ) on 4 GB boards
+    - 8250_dw: serve H616/T507 UART IRQs on CPU1
+  * wb8: use the full 256-byte UART FIFOs on H616/T507
+
+ -- Ilya Titov <ilya.titov@wirenboard.com>  Wed, 02 Dec 2026 13:48:00 +0300
+
 linux-wb (6.18.64-wb102) stable; urgency=medium
 
   * i2c-gpio: don't yield the CPU in the middle of a transfer when the GPIOs
