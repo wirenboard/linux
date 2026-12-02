@@ -66,6 +66,7 @@
 #define DW_UART_QUIRK_CPR_VALUE		BIT(5)
 #define DW_UART_QUIRK_IER_KICK		BIT(6)
 #define DW_UART_QUIRK_SUN4I		BIT(7)
+#define DW_UART_QUIRK_IRQ_CPU1		BIT(8)
 
 /*
  * Number of consecutive IIR_NO_INT interrupts required to trigger interrupt
@@ -693,6 +694,9 @@ static void dw8250_quirks(struct uart_port *p, struct dw8250_data *data)
 		p->serial_in = dw8250_serial_in32;
 		data->uart_16550_compatible = true;
 	}
+	/* Serve on CPU1: on CPU0 other IRQs (eMMC) delay RS-485 DE switching */
+	if (quirks & DW_UART_QUIRK_IRQ_CPU1 && p->irq > 0)
+		irq_set_affinity(p->irq, cpumask_of(1));
 }
 
 static void dw8250_reset_control_assert(void *data)
@@ -991,7 +995,7 @@ static const struct dw8250_platform_data dw8250_sun4i_data = {
 static const struct dw8250_platform_data dw8250_sun50i_h616_data = {
 	.usr_reg = DW_UART_USR,
 	.cpr_value = 0x00100400,
-	.quirks = DW_UART_QUIRK_CPR_VALUE,
+	.quirks = DW_UART_QUIRK_CPR_VALUE | DW_UART_QUIRK_IRQ_CPU1,
 };
 
 static const struct of_device_id dw8250_of_match[] = {
