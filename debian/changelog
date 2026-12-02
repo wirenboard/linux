@@ -1,3 +1,12 @@
+linux-wb (6.18.64-wb105) stable; urgency=medium
+
+  * wb7, wb8: fix an extra 0x00 after the first byte of a reply on RS-485
+    ports with echo (isolated modules in MOD slots) after requests longer
+    than 64 bytes: an overrun by the discarded echo was attached to the
+    first received byte
+
+ -- Ilya Titov <ilya.titov@wirenboard.com>  Wed, 02 Dec 2026 18:10:16 +0300
+
 linux-wb (6.18.64-wb104) stable; urgency=medium
 
   * wb7, wb8: rtl8733bu: bring back the fixes lost in the 6.18 driver
