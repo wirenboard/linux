@@ -600,6 +600,18 @@
 	status = "disabled";
 };
 
+/*
+ * No RX DMA, as before 6.x: with the SDMA ROM script the end of a frame
+ * is delivered only with the next received data, Modbus replies get mixed
+ */
+&uart2 { /delete-property/ dmas; /delete-property/ dma-names; };
+&uart3 { /delete-property/ dmas; /delete-property/ dma-names; };
+&uart4 { /delete-property/ dmas; /delete-property/ dma-names; };
+&uart5 { /delete-property/ dmas; /delete-property/ dma-names; };
+&uart6 { /delete-property/ dmas; /delete-property/ dma-names; };
+&uart7 { /delete-property/ dmas; /delete-property/ dma-names; };
+&uart8 { /delete-property/ dmas; /delete-property/ dma-names; };
+
 &can2 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_flexcan2>;
