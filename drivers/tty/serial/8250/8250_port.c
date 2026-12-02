@@ -1318,6 +1318,9 @@ void serial8250_em485_stop_tx(struct uart_8250_port *p, bool toggle_ier)
 	if (!(p->port.rs485.flags & SER_RS485_RX_DURING_TX)) {
 		gpiod_set_value(port->rs485_re_gpio, 1);
 		serial8250_clear_and_reinit_fifos(p);
+		/* and its errors, e.g. an overrun by the echo of a long frame */
+		serial_port_in(port, UART_LSR);
+		p->lsr_saved_flags = 0;
 
 		if (toggle_ier) {
 			p->rx_disabled = false;
