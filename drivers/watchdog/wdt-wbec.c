@@ -151,6 +151,9 @@ static int wbec_wdt_probe(struct platform_device *pdev)
 	/* Set timeout from DT value if available */
 	watchdog_init_timeout(&wdt->wdtdev, 0, dev);
 
+	/* EC watchdog runs since power on, ping it until userspace takes over */
+	set_bit(WDOG_HW_RUNNING, &wdt->wdtdev.status);
+
 	return devm_watchdog_register_device(dev, &wdt->wdtdev);
 }
 
