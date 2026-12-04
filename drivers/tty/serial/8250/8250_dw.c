@@ -55,6 +55,7 @@
 #define DW_UART_QUIRK_SKIP_EMPTY_FIFO_READ	BIT(7)
 #define DW_UART_QUIRK_SUN4I		BIT(8)
 #define DW_UART_QUIRK_IRQ_CPU1		BIT(9)
+#define DW_UART_QUIRK_NO_DMA		BIT(10)
 
 /*
  * Number of consecutive IIR_NO_INT interrupts required to trigger interrupt
@@ -793,7 +794,7 @@ static int dw8250_probe(struct platform_device *pdev)
 		up->capabilities |= UART_CAP_AFE;
 
 	/* If we have a valid fifosize, try hooking up DMA */
-	if (p->fifosize) {
+	if (p->fifosize && !(data->pdata && data->pdata->quirks & DW_UART_QUIRK_NO_DMA)) {
 		data->data.dma.rxconf.src_maxburst = p->fifosize / 4;
 		data->data.dma.txconf.dst_maxburst = p->fifosize / 4;
 		up->dma = &data->data.dma;
@@ -931,11 +932,15 @@ static const struct dw8250_platform_data dw8250_sun4i_data = {
 	.quirks = DW_UART_QUIRK_SUN4I,
 };
 
-/* CPR reads 0 on H616/T507: 256-byte FIFOs, FIFO status registers */
+/*
+ * CPR reads 0 on H616/T507: 256-byte FIFOs, FIFO status registers.
+ * No DMA, as before the FIFO size was known: in DMA mode a stuck RX timeout
+ * IRQ (a byte received while the baud rate changes) is never cleared.
+ */
 static const struct dw8250_platform_data dw8250_sun50i_h616_data = {
 	.usr_reg = DW_UART_USR,
 	.cpr_value = 0x00100400,
-	.quirks = DW_UART_QUIRK_CPR_VALUE | DW_UART_QUIRK_IRQ_CPU1,
+	.quirks = DW_UART_QUIRK_CPR_VALUE | DW_UART_QUIRK_IRQ_CPU1 | DW_UART_QUIRK_NO_DMA,
 };
 
 static const struct of_device_id dw8250_of_match[] = {
