@@ -1,3 +1,17 @@
+linux-wb (6.18.64-wb109) stable; urgency=medium
+
+  * usb: gadget: composite: report bcdUSB 0x0210 when WebUSB is enabled,
+    so that Chromium reads the WebUSB landing page and shows the
+    plug-in notification for the Debug Network gadget
+  * usb: gadget: configfs: add MS OS 2.0 descriptors support, without which
+    Windows cannot be told the DeviceInterfaceGUID of a composite gadget
+    function and applications get no device path for it
+  * usb: musb: gadget: don't drop a packet the host sends before the gadget
+    queues a request for it: the USB Debug Network drive hung for 20-40 s
+    with port resets on the first plug-in to Windows
+
+ -- Ilya Titov <ilya.titov@wirenboard.com>  Fri, 04 Dec 2026 20:40:43 +0300
+
 linux-wb (6.18.64-wb108) stable; urgency=medium
 
   * wb8: fix a hang and watchdog reboot when a byte is received on an RS-485

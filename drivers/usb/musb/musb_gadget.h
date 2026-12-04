@@ -11,6 +11,7 @@
 #define __MUSB_GADGET_H
 
 #include <linux/list.h>
+#include <linux/workqueue.h>
 
 #if IS_ENABLED(CONFIG_USB_MUSB_GADGET) || IS_ENABLED(CONFIG_USB_MUSB_DUAL_ROLE)
 extern irqreturn_t musb_g_ep0_irq(struct musb *);
@@ -94,6 +95,9 @@ struct musb_ep {
 	u8				busy;
 
 	u8				hb_mult;
+
+	/* reads a packet that arrived while no request was queued */
+	struct work_struct		rx_work;
 };
 
 #define to_musb_ep(ep)	container_of((ep), struct musb_ep, end_point)

@@ -1157,6 +1157,21 @@ void musb_free_request(struct usb_ep *ep, struct usb_request *req)
 	kfree(request);
 }
 
+static void musb_g_rx_work(struct work_struct *work)
+{
+	struct musb_ep	*musb_ep = container_of(work, struct musb_ep, rx_work);
+	struct musb	*musb = musb_ep->musb;
+	unsigned long	flags;
+
+	pm_runtime_get_sync(musb->controller);
+	spin_lock_irqsave(&musb->lock, flags);
+	if (musb_ep->desc && next_request(musb_ep))
+		musb_g_rx(musb, musb_ep->current_epnum);
+	spin_unlock_irqrestore(&musb->lock, flags);
+	pm_runtime_mark_last_busy(musb->controller);
+	pm_runtime_put_autosuspend(musb->controller);
+}
+
 /*
  * Context: controller locked, IRQs blocked.
  */
@@ -1170,10 +1185,16 @@ void musb_ep_restart(struct musb *musb, struct musb_request *req)
 	if (req->tx) {
 		txstate(musb, req);
 	} else {
+		/*
+		 * A packet that arrived while no request was queued keeps
+		 * RXPKTRDY set, but its interrupt is gone. Read it from a work:
+		 * rxstate() may complete the request, which usb_ep_queue() must
+		 * not do, and flushing the FIFO would drop it, e.g. the data of
+		 * a mass storage command that the host sends right after the CBW.
+		 */
 		csr = musb_readw(epio, MUSB_RXCSR);
-		csr |= MUSB_RXCSR_FLUSHFIFO | MUSB_RXCSR_P_WZC_BITS;
-		musb_writew(epio, MUSB_RXCSR, csr);
-		musb_writew(epio, MUSB_RXCSR, csr);
+		if (csr & MUSB_RXCSR_RXPKTRDY)
+			schedule_work(&req->ep->rx_work);
 	}
 }
 
@@ -1703,6 +1724,7 @@ init_peripheral_ep(struct musb *musb, struct musb_ep *ep, u8 epnum, int is_in)
 	ep->is_in = is_in;
 
 	INIT_LIST_HEAD(&ep->req_list);
+	INIT_WORK(&ep->rx_work, musb_g_rx_work);
 
 	sprintf(ep->name, "ep%d%s", epnum,
 			(!epnum || hw_ep->is_shared_fifo) ? "" : (
@@ -1807,11 +1829,16 @@ err:
 
 void musb_gadget_cleanup(struct musb *musb)
 {
+	struct usb_ep *ep;
+
 	if (musb->port_mode == MUSB_HOST)
 		return;
 
 	cancel_delayed_work_sync(&musb->gadget_work);
 	usb_del_gadget_udc(&musb->g);
+
+	list_for_each_entry(ep, &musb->g.ep_list, ep_list)
+		cancel_work_sync(&to_musb_ep(ep)->rx_work);
 }
 
 /*
