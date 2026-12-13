@@ -23,6 +23,10 @@ struct sun8i_layer;
 
 #define SUN8I_CSC_CTRL_EN		BIT(0)
 
+/* DE33 channel CSC unit, located below the channel base */
+#define DE33_CSC_OFFSET			0x800
+#define SUN50I_CSC_COEFF(base, i)	((base) + 0x04 + 4 * (i))
+
 void sun8i_csc_config(struct sun8i_layer *layer,
 		      struct drm_plane_state *state);
 
