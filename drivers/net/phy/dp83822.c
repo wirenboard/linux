@@ -60,6 +60,11 @@
 /* PHYSCR Register Fields */
 #define DP83822_PHYSCR_INT_OE		BIT(0) /* Interrupt Output Enable */
 #define DP83822_PHYSCR_INTEN		BIT(1) /* Interrupt Enable */
+#define DP83825_PHYSCR_PWR_SAVE_EN	BIT(14)
+#define DP83825_PHYSCR_PWR_SAVE_MODE	GENMASK(13, 12)
+#define DP83825_PWR_SAVE_ACTIVE_SLEEP	0x2
+/* Active Sleep sends an NLP every 1.4 s to wake up the link partner */
+#define DP83825_EDPD_TX_MSECS		1400
 
 /* MISR1 bits */
 #define DP83822_RX_ERR_HF_INT_EN	BIT(0)
@@ -207,6 +212,7 @@ struct dp83822_private {
 	bool led_pin_enable[DP83822_MAX_LED_PINS];
 	int tx_amplitude_100base_tx_index;
 	int mac_termination_index;
+	bool edpd_disable;
 };
 
 static int dp83822_config_wol(struct phy_device *phydev,
@@ -715,12 +721,66 @@ static int dp83826_config_init(struct phy_device *phydev)
 	return dp83822_config_wol(phydev, &dp83822->wol);
 }
 
+/* Active Sleep (EDPD): without link only SMI and energy detect stay powered */
+static int dp83825_config_edpd(struct phy_device *phydev)
+{
+	struct dp83822_private *dp83822 = phydev->priv;
+	u16 val = 0;
+
+	if (!dp83822->edpd_disable)
+		val = DP83825_PHYSCR_PWR_SAVE_EN |
+		      FIELD_PREP(DP83825_PHYSCR_PWR_SAVE_MODE,
+				 DP83825_PWR_SAVE_ACTIVE_SLEEP);
+
+	return phy_modify(phydev, MII_DP83822_PHYSCR,
+			  DP83825_PHYSCR_PWR_SAVE_EN |
+			  DP83825_PHYSCR_PWR_SAVE_MODE, val);
+}
+
+static int dp83825_get_tunable(struct phy_device *phydev,
+			       struct ethtool_tunable *tuna, void *data)
+{
+	struct dp83822_private *dp83822 = phydev->priv;
+
+	switch (tuna->id) {
+	case ETHTOOL_PHY_EDPD:
+		*(u16 *)data = dp83822->edpd_disable ?
+			       ETHTOOL_PHY_EDPD_DISABLE : DP83825_EDPD_TX_MSECS;
+		return 0;
+	default:
+		return -EOPNOTSUPP;
+	}
+}
+
+static int dp83825_set_tunable(struct phy_device *phydev,
+			       struct ethtool_tunable *tuna, const void *data)
+{
+	struct dp83822_private *dp83822 = phydev->priv;
+	u16 edpd = *(const u16 *)data;
+
+	switch (tuna->id) {
+	case ETHTOOL_PHY_EDPD:
+		if (edpd != ETHTOOL_PHY_EDPD_DISABLE &&
+		    edpd != ETHTOOL_PHY_EDPD_DFLT_TX_MSECS &&
+		    edpd != DP83825_EDPD_TX_MSECS)
+			return -EINVAL;
+		dp83822->edpd_disable = edpd == ETHTOOL_PHY_EDPD_DISABLE;
+		return dp83825_config_edpd(phydev);
+	default:
+		return -EOPNOTSUPP;
+	}
+}
+
 static int dp83825_config_init(struct phy_device *phydev)
 {
 	struct dp83822_private *dp83822 = phydev->priv;
 	int ret;
 
 	ret = dp8382x_config_rmii_mode(phydev);
+	if (ret)
+		return ret;
+
+	ret = dp83825_config_edpd(phydev);
 	if (ret)
 		return ret;
 
@@ -1182,6 +1242,8 @@ static int dp83822_led_hw_control_get(struct phy_device *phydev, u8 index,
 		.probe          = dp8382x_probe,		\
 		.soft_reset	= dp83822_phy_reset,		\
 		.config_init	= dp83825_config_init,		\
+		.get_tunable	= dp83825_get_tunable,		\
+		.set_tunable	= dp83825_set_tunable,		\
 		.get_wol = dp83822_get_wol,			\
 		.set_wol = dp83822_set_wol,			\
 		.config_intr = dp83822_config_intr,		\
