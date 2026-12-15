@@ -1,3 +1,12 @@
+linux-wb (6.18.64-wb111) stable; urgency=medium
+
+  * wb8: reduce the power consumption of Ethernet ports without a cable on
+    boards with DP83825 PHYs: use the dp83822 driver instead of Generic PHY
+    and put the PHY into Active Sleep while there is no link partner
+    (ethtool --set-phy-tunable ethX energy-detect-power-down off to disable)
+
+ -- Ilya Titov <ilya.titov@wirenboard.com>  Tue, 15 Dec 2026 12:23:10 +0300
+
 linux-wb (6.18.64-wb110) stable; urgency=medium
 
   * wb6, wb7: rtl8723bu: fix a kernel oops and reboot when reading
