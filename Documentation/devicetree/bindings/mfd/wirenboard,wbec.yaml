@@ -34,6 +34,18 @@ properties:
 
   wakeup-source: true
 
+  reset-gpios:
+    maxItems: 1
+    description: |
+      GPIO connected to the EC reset line (active high). Used by the EC firmware
+      update tool. The driver switches it to input on probe.
+
+  boot0-gpios:
+    maxItems: 1
+    description: |
+      GPIO connected to the EC BOOT0 line (active high). Used by the EC firmware
+      update tool. The driver switches it to input on probe.
+
 required:
   - compatible
   - reg
