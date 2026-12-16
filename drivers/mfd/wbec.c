@@ -21,6 +21,7 @@
 #include <linux/debugfs.h>
 #include <linux/seq_file.h>
 #include <linux/of_platform.h>
+#include <linux/gpio/consumer.h>
 
 /* For power off WBEC activates PWON pin on PMIC for 6s */
 #define WBEC_POWER_RESET_DELAY_MS			10000
@@ -328,6 +329,27 @@ static int wbec_restart(struct sys_off_data *data)
 	return NOTIFY_DONE;
 }
 
+/*
+ * wb-ec-firmware-update leaves the EC reset and boot0 lines as outputs, and then
+ * the EC may be reset through NRST when it cuts the SoC power. The driver is probed
+ * again right after the update, so switch the lines back to inputs and release them.
+ */
+static void wbec_release_fw_update_gpios(struct wbec *wbec)
+{
+	static const char * const names[] = { "reset", "boot0" };
+	struct gpio_desc *gpiod;
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(names); i++) {
+		gpiod = gpiod_get_optional(wbec->dev, names[i], GPIOD_IN);
+		if (IS_ERR(gpiod)) {
+			dev_warn(wbec->dev, "failed to get %s gpio: %ld\n", names[i], PTR_ERR(gpiod));
+			continue;
+		}
+		gpiod_put(gpiod);
+	}
+}
+
 static int wbec_probe(struct spi_device *spi)
 {
 	struct wbec *wbec;
@@ -345,6 +367,7 @@ static int wbec_probe(struct spi_device *spi)
 	spi_setup(spi);
 
 	spi_set_drvdata(spi, wbec);
+	wbec_release_fw_update_gpios(wbec);
 
 	wbec->regmap = devm_regmap_init_spi(spi, &wbec_regmap_config_v2);
 
