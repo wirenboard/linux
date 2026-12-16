@@ -33,6 +33,7 @@ static const char * const wbec_poweron_reason[] = {
 	"Reboot instead of poweroff",
 	"Watchdog",
 	"PMIC is unexpectedly off",
+	"SoC reset by itself",
 };
 
 static const struct regmap_config wbec_regmap_config_v1 = {
@@ -376,6 +377,10 @@ static int wbec_probe(struct spi_device *spi)
 		dev_info(wbec->dev, "WBEC found with v2 protocol\n");
 		wbec->support_v2_protocol = true;
 	}
+
+	ret = regmap_write(wbec->regmap, WBEC_REG_POWER_CTRL, WBEC_REG_POWER_CTRL_SOC_STARTED_MSK);
+	if (ret)
+		dev_warn(wbec->dev, "failed to report SoC start: %d\n", ret);
 
 	if (wbec->support_v2_protocol) {
 		/* IRQ for UARTs needs v2 protocol */
