@@ -72,6 +72,7 @@
 #define WBEC_REG_POWER_CTRL                                 0xA0
    #define WBEC_REG_POWER_CTRL_OFF_MSK                      BIT(0)
    #define WBEC_REG_POWER_CTRL_REBOOT_MSK                   BIT(1)
+   #define WBEC_REG_POWER_CTRL_SOC_STARTED_MSK              BIT(3)
 
 /* Region IRQ_FLAGS: RW */
 #define WBEC_REG_IRQ_FLAGS                                  0xB0
