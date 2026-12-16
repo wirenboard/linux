@@ -889,6 +889,9 @@
 		interrupt-parent = <&pio>;
 		interrupts = <PE 7 IRQ_TYPE_EDGE_RISING>;
 
+		reset-gpios = <&pio PE 18 GPIO_ACTIVE_HIGH>;
+		boot0-gpios = <&pio PE 22 GPIO_ACTIVE_HIGH>;
+
 		wbec_watchdog: wbec-watchdog@0 {
 			compatible = "wirenboard,wbec-watchdog";
 			reg = <0>;

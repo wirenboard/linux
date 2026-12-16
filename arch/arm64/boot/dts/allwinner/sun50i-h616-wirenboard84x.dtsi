@@ -611,6 +611,9 @@
 		#address-cells = <1>;
 		#size-cells = <0>;
 
+		reset-gpios = <&pio PE 18 GPIO_ACTIVE_HIGH>;
+		boot0-gpios = <&pio PE 22 GPIO_ACTIVE_HIGH>;
+
 		wbec_watchdog: wbec-watchdog@0 {
 			compatible = "wirenboard,wbec-watchdog";
 			reg = <0>;
