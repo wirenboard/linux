@@ -1,3 +1,11 @@
+linux-wb (6.18.64-wb112) stable; urgency=medium
+
+  * tls: fix CVE-2026-145930 (Dirty Wrap): an unprivileged user could change
+    the page cache of a read-only file through kTLS. Wiren Board kernels are
+    not affected, as they are built without CONFIG_TLS
+
+ -- Ilya Titov <ilya.titov@wirenboard.com>  Thu, 17 Dec 2026 13:05:19 +0300
+
 linux-wb (6.18.64-wb111) stable; urgency=medium
 
   * wb8: reduce the power consumption of Ethernet ports without a cable on
