@@ -1,3 +1,13 @@
+linux-wb (6.18.64-wb113) stable; urgency=medium
+
+  * wb7, wb8: report the SoC start to WBEC, so that a reset of the SoC by
+    itself (e.g. by its own watchdog) is shown in poweron_reason
+  * wb7, wb8: switch the EC reset and boot0 lines back to inputs on wbec
+    probe: wb-ec-firmware-update leaves them as outputs, and the EC was
+    sometimes reset on the next reboot and lost poweron_reason
+
+ -- Ilya Titov <ilya.titov@wirenboard.com>  Thu, 17 Dec 2026 13:10:48 +0300
+
 linux-wb (6.18.64-wb112) stable; urgency=medium
 
   * tls: fix CVE-2026-145930 (Dirty Wrap): an unprivileged user could change
