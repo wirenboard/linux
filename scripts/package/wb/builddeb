@@ -90,80 +90,32 @@ set_debarch() {
 build_target_headers_scripts() {
 	local destdir="$1"
 	local target_cc="${CC:-${CROSS_COMPILE}gcc}"
-	local common_cflags="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11"
 
-	$MAKE -f $srctree/Makefile scripts/basic/fixdep scripts/mod/modpost
-	if is_enabled CONFIG_GENKSYMS; then
-		$MAKE -f $srctree/Makefile scripts/genksyms/genksyms
-	fi
+	# The host programs in scripts/ were copied from the build host: rebuild
+	# all of them for the target, the same way as upstream does it in
+	# scripts/package/install-extmod-build. Kbuild runs from the objtree, so
+	# it keeps using the build host's fixdep, while HOSTCC is the target
+	# compiler and the output goes to $destdir. Besides what scripts/Makefile
+	# builds for the current config, rebuild everything else the package
+	# ships: fixdep, dtc and fdtoverlay, modpost, mk_elfconfig, conf and
+	# unifdef.
+	cat "$destdir/scripts/Makefile" - > "$destdir/scripts/Kbuild" <<-'EOF'
+	subdir-y += basic dtc
+	hostprogs-always-y += unifdef mod/modpost mod/mk_elfconfig kconfig/conf
+	mod/modpost-objs := $(addprefix mod/, modpost.o file2alias.o sumversion.o symsearch.o)
+	kconfig/conf-objs := $(addprefix kconfig/, conf.o confdata.o expr.o lexer.lex.o menu.o parser.tab.o preprocess.o symbol.o util.o)
+	$(obj)/kconfig/lexer.lex.o: $(obj)/kconfig/parser.tab.h
+	EOF
 
-	cp "$objtree/scripts/mod/elfconfig.h" "$destdir/scripts/mod/"
-	cp "$objtree/scripts/mod/devicetable-offsets.h" "$destdir/scripts/mod/"
-	if is_enabled CONFIG_GENKSYMS; then
-		cp "$objtree/scripts/genksyms/parse.tab.c" "$destdir/scripts/genksyms/"
-		cp "$objtree/scripts/genksyms/parse.tab.h" "$destdir/scripts/genksyms/"
-		cp "$objtree/scripts/genksyms/lex.lex.c" "$destdir/scripts/genksyms/"
-	fi
+	# Clear VPATH and srcroot because the source files reside in $destdir.
+	$MAKE -f $srctree/Makefile run-command \
+		KBUILD_RUN_COMMAND='+$(MAKE) HOSTCC="'"$target_cc"'" VPATH= srcroot=. $(build)='"$(realpath --relative-to=. "$destdir")"/scripts
 
-	(
-		cd "$destdir"
+	rm -f "$destdir/scripts/Kbuild"
 
-		"$target_cc" $common_cflags \
-			-I scripts/include \
-			-I scripts/basic \
-			-o scripts/basic/fixdep \
-			scripts/basic/fixdep.c
-
-		"$target_cc" $common_cflags \
-			-I scripts/include \
-			-I scripts/mod \
-			-c -o scripts/mod/modpost.o \
-			scripts/mod/modpost.c
-		"$target_cc" $common_cflags \
-			-I scripts/include \
-			-I scripts/mod \
-			-c -o scripts/mod/file2alias.o \
-			scripts/mod/file2alias.c
-		"$target_cc" $common_cflags \
-			-I scripts/include \
-			-I scripts/mod \
-			-c -o scripts/mod/sumversion.o \
-			scripts/mod/sumversion.c
-		"$target_cc" $common_cflags \
-			-I scripts/include \
-			-I scripts/mod \
-			-c -o scripts/mod/symsearch.o \
-			scripts/mod/symsearch.c
-		"$target_cc" \
-			-o scripts/mod/modpost \
-			scripts/mod/modpost.o \
-			scripts/mod/file2alias.o \
-			scripts/mod/sumversion.o \
-			scripts/mod/symsearch.o
-
-		if is_enabled CONFIG_GENKSYMS; then
-			"$target_cc" $common_cflags \
-				-I scripts/include \
-				-I scripts/genksyms \
-				-c -o scripts/genksyms/genksyms.o \
-				scripts/genksyms/genksyms.c
-			"$target_cc" $common_cflags \
-				-I scripts/include \
-				-I scripts/genksyms \
-				-c -o scripts/genksyms/parse.tab.o \
-				scripts/genksyms/parse.tab.c
-			"$target_cc" $common_cflags \
-				-I scripts/include \
-				-I scripts/genksyms \
-				-c -o scripts/genksyms/lex.lex.o \
-				scripts/genksyms/lex.lex.c
-			"$target_cc" \
-				-o scripts/genksyms/genksyms \
-				scripts/genksyms/genksyms.o \
-				scripts/genksyms/parse.tab.o \
-				scripts/genksyms/lex.lex.o
-		fi
-	)
+	# Object files and Kbuild's .cmd/.d files are only needed to build the
+	# kernel itself, not to build external modules against the headers.
+	find "$destdir" \( -name '*.o' -o -name '.*.cmd' -o -name '.*.d' \) -delete
 }
 
 # Some variables and settings used throughout the script
