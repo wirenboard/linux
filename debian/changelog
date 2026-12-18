@@ -1,3 +1,12 @@
+linux-wb (6.18.64-wb114) stable; urgency=medium
+
+  * linux-headers: build all programs in scripts/ for the target instead of
+    the build host: building external modules and DKMS on the controller
+    failed with Exec format error (e.g. from scripts/recordmcount); drop
+    object and .cmd files from the package
+
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Fri, 18 Dec 2026 11:07:52 +0400
+
 linux-wb (6.18.64-wb113) stable; urgency=medium
 
   * wb7, wb8: report the SoC start to WBEC, so that a reset of the SoC by
